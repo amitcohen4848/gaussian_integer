@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Gaussian Lab</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000814;
+      font-family: Arial;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 40px;
+      width: 100%;
+      text-align: center;
+      color: white;
+      z-index: 10;
+    }
+
+    .btn {
+      margin: 10px;
+      padding: 10px 25px;
+      border: 1px solid white;
+      color: white;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="overlay">
+  <h1>Gaussian Integer Universe</h1>
+  <a href="/queries" class="btn">Run Queries</a>
+  <a href="/music" class="btn">Generate Music</a>
+</div>
+
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+    svg: { fontCache: 'none' }
+  };
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+
+<script>
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x222222);
+// ---------------- CAMERA ----------------
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1000
+);
+
+// ~20° downward look
+const radius = 80;
+const angleDeg = 20;        // 20 degrees
+const angleRad = angleDeg * Math.PI / 180;
+
+camera.position.set(
+  0,
+  Math.sin(angleRad) * radius,
+  Math.cos(angleRad) * radius
+);
+
+camera.lookAt(0, 0, 0);
+
+// ---------------- RENDERER ----------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+
+// ---------------- GRID UNIVERSE ----------------
+
+// Slight grey background (not black void)
+scene.background = new THREE.Color(0x1f1f1f);
+
+// Main infinite ground grid
+const groundSize = 6000;
+const groundDivisions = 600;
+
+const groundGrid = new THREE.GridHelper(
+  groundSize,
+  groundDivisions,
+  0x555555,
+  0x333333
+);
+
+scene.add(groundGrid);
+
+// Faint far background grid (very far away)
+const farSize = 12000;
+const farDivisions = 300;
+
+const farGrid = new THREE.GridHelper(
+  farSize,
+  farDivisions,
+  0x444444,
+  0x222222
+);
+
+// Put it far behind, not slicing center
+farGrid.rotation.x = Math.PI / 2;
+farGrid.position.z = -5000;
+
+farGrid.material.transparent = true;
+farGrid.material.opacity = 0.12;
+
+scene.add(farGrid);
+
+// Fog to blend distance
+scene.fog = new THREE.Fog(0x1f1f1f, 1000, 8000);
+// ---------------- LIGHTS ----------------
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(ambientLight);
+
+const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+directionalLight.position.set(50, 100, 50);
+scene.add(directionalLight);
+
+
+// ---------------- GAUSSIAN SURFACE ----------------
+let gaussianGeometry;
+let gaussianSurface;
+
+function gaussian(x, y, sigma) {
+  return Math.exp(-(x * x + y * y) / (2 * sigma * sigma)) * 40; // <-- taller
+}
+
+const segments = 180;
+gaussianGeometry = new THREE.PlaneGeometry(300, 300, segments, segments);
+
+for (let i = 0; i < gaussianGeometry.attributes.position.count; i++) {
+  const x = gaussianGeometry.attributes.position.getX(i);
+  const y = gaussianGeometry.attributes.position.getY(i);
+  gaussianGeometry.attributes.position.setZ(i, gaussian(x, y, 18));
+}
+
+gaussianGeometry.computeVertexNormals();
+
+// --- Bold solid surface ---
+const gaussianMaterial = new THREE.MeshStandardMaterial({
+  color: 0x888888,
+  metalness: 0.3,
+  roughness: 0.4,
+  side: THREE.DoubleSide
+});
+
+gaussianSurface = new THREE.Mesh(gaussianGeometry, gaussianMaterial);
+gaussianSurface.rotation.x = -Math.PI / 2;
+scene.add(gaussianSurface);
+
+// --- Optional: subtle wireframe overlay ---
+const wireframe = new THREE.Mesh(
+  gaussianGeometry,
+  new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.15
+  })
+);
+
+wireframe.rotation.x = -Math.PI / 2;
+scene.add(wireframe);
+// ----------Function -------------
+async function createMathTexture(latex) {
+  const div = document.createElement("div");
+  div.style.position = "absolute";
+  div.style.visibility = "hidden";
+  div.innerHTML = `\\(${latex}\\)`;
+  document.body.appendChild(div);
+
+  await MathJax.typesetPromise([div]);
+
+  const svg = div.querySelector("svg");
+  svg.querySelectorAll("path").forEach(p => {
+    p.setAttribute("fill", "#d0d0d0");   // light grey
+  });
+
+  const svgData = new XMLSerializer().serializeToString(svg);
+  const img = new Image();
+  const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(svgBlob);
+
+  return new Promise((resolve) => {
+    img.onload = function () {
+      const texture = new THREE.Texture(img);
+      texture.needsUpdate = true;
+      resolve(texture);
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+}
+
+let equationPlane;  // define globally so animate can access it
+
+MathJax.startup.promise.then(() => {
+  createMathTexture("e^{i\\theta} = \\cos\\theta + i\\sin\\theta")
+    .then(texture => {
+
+      const material = new THREE.MeshBasicMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.8
+      });
+
+      equationPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(80, 20),
+        material
+      );
+
+      // Position to the side and far
+      equationPlane.position.set(-80, 30, -120);
+
+      // Rotate ~60 degrees
+      equationPlane.rotation.y = Math.PI / 3;   // 60°
+      equationPlane.rotation.x = -0.2;          // slight tilt
+
+      scene.add(equationPlane);
+    });
+});
+let floatingEquations = [];
+
+function addEquation(latex, position, rotation) {
+  createMathTexture(latex).then(texture => {
+
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      opacity: 0.75
+    });
+
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(120, 30),
+      material
+    );
+
+    plane.position.set(position.x, position.y, position.z);
+
+    plane.rotation.x = rotation.x;
+    plane.rotation.y = rotation.y;
+    plane.rotation.z = rotation.z;
+
+    // ✅ Store base position AFTER plane exists
+    plane.userData.basePosition = plane.position.clone();
+
+    scene.add(plane);
+    floatingEquations.push(plane);
+  });
+}
+
+MathJax.startup.promise.then(() => {
+
+  addEquation(
+    "f(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}",
+    {x: 0, y: 0, z: 0},
+    {x: 0, y: 0, z: 0}
+  );
+
+  addEquation(
+    "A(r)=\\int_0^r 2\\pi t\\,dt",
+    {x: 0, y: 0, z: 0},
+    {x: 0, y: 0, z: 0}
+  );
+
+  addEquation(
+    "\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}",
+    {x: 0, y: 0, z: 0},
+    {x: 0, y: 0, z: 0}
+  );
+
+  addEquation(
+    "f(\\mathbf{x}) = \\frac{1}{(2\\pi)^{n/2}|\\Sigma|^{1/2}} \\exp\\left(-\\frac{1}{2}(\\mathbf{x}-\\mu)^T \\Sigma^{-1} (\\mathbf{x}-\\mu)\\right)",
+    {x: 0, y: 0, z: 0},
+    {x: 0, y: 0, z: 0}
+  );
+
+  addEquation(
+    "f(x)=\\frac{\\Gamma\\left(\\frac{\\nu+d}{2}\\right)}{\\Gamma\\left(\\frac{\\nu}{2}\\right)(\\nu\\pi)^{d/2}|\\Sigma|^{1/2}}\\left(1+\\frac{1}{\\nu}(x-\\mu)^T\\Sigma^{-1}(x-\\mu)\\right)^{-\\frac{\\nu+d}{2}}",
+    {x: 0, y: 0, z: 0},
+    {x: 0, y: 0, z: 0}
+  );
+
+});
+
+function distributeEquations() {
+
+  const total = floatingEquations.length;
+  const radius = 160;
+
+  floatingEquations.forEach((eq, i) => {
+
+    const angle = (i / total) * Math.PI * 2;
+
+    eq.position.x = Math.cos(angle) * radius;
+    eq.position.z = Math.sin(angle) * radius;
+    eq.position.y = 50;
+
+    eq.lookAt(0, 0, 0);
+  });
+}
+setTimeout(distributeEquations, 500);
+// ---------------- SCATTERED DOTS (NON-UNIFORM) ----------------
+
+  const dots = [];
+  const dotRadii = [];
+
+  const dotMaterial = new THREE.MeshStandardMaterial({
+    color: 0x444444,
+    metalness: 0.2,
+    roughness: 0.5
+  });
+
+  for (let i = 0; i < 100; i++) {
+
+    const theta = Math.random() * 2 * Math.PI;
+    const radius = 60 + Math.pow(Math.random(), 2) * 150;
+
+    const x = radius * Math.cos(theta);
+    const z = radius * Math.sin(theta);
+
+    const dot = new THREE.Mesh(
+            new THREE.SphereGeometry(0.9, 10, 10),
+            dotMaterial
+    );
+
+    dot.position.set(x, 0, z);
+    scene.add(dot);
+
+    dots.push(dot);
+    dotRadii.push(radius);
+  }
+
+// ---------------- RINGS ----------------
+
+  const rings = [];
+
+  dotRadii.forEach((r) => {
+
+    const ringGeometry = new THREE.RingGeometry(r - 0.5, r + 0.5, 128);
+
+    const ringMaterial = new THREE.MeshBasicMaterial({
+      color: 0x555555,
+      transparent: true,
+      opacity: 0.2,
+      side: THREE.DoubleSide
+    });
+
+    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 0, 0);
+    scene.add(ring);
+    rings.push(ring);
+  });
+
+// ---------------- RENDER LOOP ----------------
+  function animate() {
+    requestAnimationFrame(animate);
+
+    const time = performance.now() * 0.001;
+
+    // -------- Breathing Gaussian --------
+    const sigma = 18 + Math.sin(time * 0.5) * 4;
+
+    for (let i = 0; i < gaussianGeometry.attributes.position.count; i++) {
+      const x = gaussianGeometry.attributes.position.getX(i);
+      const y = gaussianGeometry.attributes.position.getY(i);
+      gaussianGeometry.attributes.position.setZ(i, gaussian(x, y, sigma));
+    }
+
+    gaussianGeometry.attributes.position.needsUpdate = true;
+    gaussianGeometry.computeVertexNormals();
+
+    // -------- Cinematic Camera --------
+    const camRadius = 180;
+    const camHeight = 70;
+    const camSpeed = 0.08;
+
+    camera.position.x = Math.sin(time * camSpeed) * camRadius;
+    camera.position.z = Math.cos(time * camSpeed) * camRadius;
+    camera.position.y = camHeight;
+
+    camera.lookAt(0, 0, 0);
+
+
+    renderer.render(scene, camera);
+  }
+  animate()
+
+// ---------------- RESIZE ----------------
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+
+</body>
+</html>
