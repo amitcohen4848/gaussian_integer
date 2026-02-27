@@ -6,3 +6,4 @@ primes = [p for p in range(2, limit) if all(p % i for i in range(2, int(p**0.5) 
 MY_LIST = [p for p in primes if p % 4 == 1 or p == 2]
 MY_LIST.extend([25, 65])
 MY_LIST.sort()
+print(MY_LIST)

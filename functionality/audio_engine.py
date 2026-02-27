@@ -6,7 +6,14 @@ def generate_prime_wave(t, a, b):
     theta0 = np.arctan2(b, a)
     p = a*a + b*b
 
-    base_note = 55
+    # very subtle register bias
+    if p < 20:
+        base_note = 52  # slightly lower
+    elif p > 60:
+        base_note = 58  # slightly higher
+    else:
+        base_note = 55
+
     scale = [0, 3, 7, 10]
 
     index = abs(a) % len(scale)
@@ -22,7 +29,14 @@ def generate_prime_wave(t, a, b):
         2 * np.pi * mod_rate * t + theta0
     )
 
-    amplitude = 0.08 * np.log(p + 1)
+    amplitude = 0.18 * np.log(p + 1)
+
+    # subtle energy tilt
+    if p < 20:
+        amplitude *= 1.1  # bass slightly stronger
+    elif p > 60:
+        amplitude *= 0.9  # highs slightly softer
+
 
     wave = amplitude * np.sin(
         2 * np.pi * (freq + vibrato) * t + theta0

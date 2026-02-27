@@ -19,11 +19,15 @@ def generate_music_from_primes(prime_list: list[int], filename: str):
                     endpoint=False)
 
     signal = np.zeros((len(t), 2))
+    valid_primes = [p for p in prime_list if gaussian_integer(p) is not None]
+    n_primes = len(valid_primes)
+
+
 
     # ----------------------------
     # SYNTH (STARTS IMMEDIATELY)
     # ----------------------------
-    for p in prime_list:
+    for i, p in enumerate(valid_primes):
 
         z = gaussian_integer(p)
         if z is None:
@@ -32,13 +36,29 @@ def generate_music_from_primes(prime_list: list[int], filename: str):
         a = int(z.real)
         b = int(z.imag)
 
-        theta0 = np.arctan2(b, a)
-        pan = (np.sin(theta0) + 1) / 2
+        # create reflection pair
+        pairs = [(a, b)]
 
-        wave = generate_prime_wave(t, a, b)
+        # only add swapped version if it's different
+        if a != b:
+            pairs.append((b, a))
 
-        signal[:, 0] += wave * (1 - pan)
-        signal[:, 1] += wave * pan
+        if n_primes > 1:
+            phase = (2 * np.pi * i) / n_primes
+            switch = 1.0 + 0.10 * np.sin(2 * np.pi * 0.03 * t + phase)
+        else:
+            switch = 1.0
+
+        for a2, b2 in pairs:
+            theta0 = np.arctan2(b2, a2)
+            pan = (np.sin(theta0) + 1) / 2
+
+            wave = generate_prime_wave(t, a2, b2)
+
+            wave *= 0.7 * switch  # slightly reduced per layer
+
+            signal[:, 0] += wave * (1 - pan)
+            signal[:, 1] += wave * pan
 
     # ----------------------------
     # KICK STARTS AT 5s + 4 BEATS
