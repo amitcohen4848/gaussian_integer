@@ -17,6 +17,12 @@ def get_user_by_id(user_id: int) -> User | None:
     finally:
         session.close()
 
+def get_user_by_username(username: str) -> User | None:
+    with SessionLocal() as session:
+        stmt = select(User).where(User.username == username)
+        result = session.execute(stmt)
+        return result.scalar_one_or_none()
+
 def get_all_users() -> list:
     # No need Try/Expect, worst case return empty arr
     with SessionLocal() as session:
@@ -25,12 +31,11 @@ def get_all_users() -> list:
         users = result.scalars().all()
         return users
 
-def create_user(username: str, password: str, email: str) -> User | None:
+def create_user(username: str, email: str) -> User | None:
     with SessionLocal() as session:
         try:
             user = User(
                 username=username,
-                password=password,
                 email=email
             )
 
