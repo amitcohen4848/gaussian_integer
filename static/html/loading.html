@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generating Gaussian Music...</title>
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #e6e6e6;
+            font-family: "Courier New", monospace;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Grid background */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(#cccccc 1px, transparent 1px),
+                linear-gradient(90deg, #cccccc 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+        }
+
+        .container {
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        h1 {
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        .gauss-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-top: 40px;
+        }
+
+        /* BIGGER + FADE IN */
+        .gauss-img {
+            width: 380px;
+            opacity: 0;
+            animation: fadeIn 2s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Speech bubble */
+        .bubble {
+            position: absolute;
+            top: -10px;
+            left: 340px;
+            width: 360px;
+            padding: 20px;
+            background: white;
+            border: 2px solid black;
+            border-radius: 20px;
+            font-size: 17px;
+            text-align: left;
+            min-height: 80px;
+        }
+
+        /* Bubble tail */
+        .bubble::after {
+            content: "";
+            position: absolute;
+            bottom: -20px;
+            left: 40px;
+            border-width: 20px 15px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+
+        .bubble::before {
+            content: "";
+            position: absolute;
+            bottom: -23px;
+            left: 38px;
+            border-width: 23px 17px 0;
+            border-style: solid;
+            border-color: black transparent transparent transparent;
+        }
+
+        .spinner {
+            margin: 60px auto;
+            width: 50px;
+            height: 50px;
+            border: 6px solid #ccc;
+            border-top: 6px solid black;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .subtitle {
+            margin-top: 10px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>ℂ Gaussian Symphony is Being Composed...</h1>
+
+    <div class="gauss-wrapper">
+        <img src="/static/media/gauss.png" class="gauss-img">
+
+        <div class="bubble">
+            <span id="typed-text" data-joke="{{ joke }}"></span>
+        </div>
+    </div>
+
+    <div class="spinner"></div>
+
+    <div class="subtitle">
+        Gauss is calculating complex harmonies...
+    </div>
+
+</div>
+
+<script>
+    const target = document.getElementById("typed-text");
+
+    function typeWriter(text, callback) {
+        target.textContent = "";
+        let index = 0;
+
+        function type() {
+            if (index < text.length) {
+                target.textContent += text.charAt(index);
+                index++;
+                setTimeout(type, 35);
+            } else {
+                setTimeout(callback, 3000);
+            }
+        }
+
+        type();
+    }
+
+    function fetchNewJoke() {
+        return fetch("/generate-joke")
+            .then(res => res.json())
+            .then(data => data.joke)
+            .catch(() => "Markov is thinking...");
+    }
+
+    function showNextJoke() {
+        fetchNewJoke().then(joke => {
+            typeWriter(joke, showNextJoke);
+        });
+    }
+
+    showNextJoke();
+
+    // Polling for job result
+    let poller = setInterval(function() {
+        fetch("/job-status")
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === "ready") {
+                    clearInterval(poller);
+                    window.location.href = "/result";
+                }
+            });
+    }, 2000);
+</script>
+
+</body>
+</html>

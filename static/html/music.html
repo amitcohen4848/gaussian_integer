@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gaussian Music Generator</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Courier New", monospace;
+            background-color: #000814;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* ===== CARTESIAN GRID BACKGROUND ===== */
+        body::before {
+            content: "";
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0,150,255,0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,150,255,0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+        }
+
+        /* Center container */
+        .container {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 40px;
+            background: rgba(0,0,0,0.6);
+            border: 1px solid rgba(0,150,255,0.3);
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,150,255,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        h3 {
+            margin-top: 30px;
+        }
+
+        /* Prime grid */
+        .prime-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Prime buttons */
+        .prime-box {
+            position: relative;
+        }
+
+        .prime-box input {
+            display: none;
+        }
+
+        .prime-box label {
+            display: block;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid rgba(0,150,255,0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s ease;
+            background: rgba(0, 20, 40, 0.6);
+        }
+
+        .prime-box label:hover {
+            background: rgba(0,150,255,0.2);
+            box-shadow: 0 0 10px rgba(0,150,255,0.5);
+        }
+
+        .prime-box input:checked + label {
+            background: rgba(0,150,255,0.4);
+            box-shadow: 0 0 15px rgba(0,150,255,0.9);
+            border-color: #00ccff;
+        }
+
+        /* Generate button */
+        button {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: transparent;
+            border: 1px solid #00ccff;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 8px;
+            transition: 0.3s ease;
+        }
+
+        button:hover {
+            background: #00ccff;
+            color: black;
+            box-shadow: 0 0 15px #00ccff;
+        }
+
+        a {
+            color: #00ccff;
+            text-decoration: none;
+        }
+
+        .error {
+            color: #ff4d4d;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>ℂ Gaussian Music Generator</h1>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post">
+
+        <h3>Select Prime Numbers</h3>
+
+        <div class="prime-grid">
+            {% for p in primes %}
+                <div class="prime-box">
+                    <input type="checkbox" id="p{{ p }}" name="selected_primes" value="{{ p }}">
+                    <label for="p{{ p }}">{{ p }}</label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit">Generate</button>
+
+    </form>
+
+    <div class="footer">
+        <br>
+        <a href="/welovemath">⬅ Back to Complex Plane</a>
+    </div>
+
+</div>
+<script>
+    const checkboxes = document.querySelectorAll('input[name="selected_primes"]');
+    const maxAllowed = 5;
+
+    checkboxes.forEach(box => {
+        box.addEventListener('change', () => {
+
+            const checked = document.querySelectorAll(
+                'input[name="selected_primes"]:checked'
+            );
+
+            if (checked.length > maxAllowed) {
+                box.checked = false;
+                alert("You can select up to 5 primes only.");
+            }
+
+        });
+    });
+</script>
+</body>
+</html>

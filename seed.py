@@ -32,8 +32,8 @@ def seed():
         session.refresh(user2)
 
     # 2️⃣ Generate Music Sessions (uses your service layer)
-    track1 = create_music_from_primes(user1.id, [13])
-    track2 = create_music_from_primes(user2.id, [5,17])
+    track1 = create_music_from_primes(user1.id, [5,13,29])
+    track2 = create_music_from_primes(user2.id, [5,17,61])
 
     # 3️⃣ Create Playlist for user1
     with SessionLocal() as session:

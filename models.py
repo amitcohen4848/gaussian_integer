@@ -110,7 +110,6 @@ class UserPersonalInfo(Base):
     first_name = Column(String(70), nullable=False)
     last_name = Column(String(70), nullable=False)
     country = Column(String(150), nullable=False)
-    city = Column(String(150))
     sex = Column(String(10))
 
     user = relationship("User", back_populates="personal_info")
