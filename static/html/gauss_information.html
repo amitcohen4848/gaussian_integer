@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gaussian Integers & Musical Mapping</title>
+
+<style>
+    body {
+        background: #0b0f1a;
+        color: #e6f1ff;
+        font-family: "Segoe UI", sans-serif;
+        margin: 0;
+        padding: 40px;
+        line-height: 1.6;
+    }
+
+    h1 {
+        text-align: center;
+        font-weight: 300;
+        margin-bottom: 40px;
+        color: #7dd3fc;
+        letter-spacing: 1px;
+    }
+
+    .content {
+        max-width: 900px;
+        margin: auto;
+        font-size: 18px;
+        white-space: pre-wrap;
+        border-left: 3px solid #38bdf8;
+        padding-left: 20px;
+    }
+
+    .cursor {
+        display: inline-block;
+        width: 10px;
+        background: #38bdf8;
+        animation: blink 1s infinite;
+        margin-left: 5px;
+    }
+
+    @keyframes blink {
+        0% { opacity: 1; }
+        50% { opacity: 0; }
+        100% { opacity: 1; }
+    }
+
+    .imag {
+        font-style: italic;
+        color: #f472b6;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 60px;
+    }
+
+    .footer a {
+        text-decoration: none;
+        color: #7dd3fc;
+        border: 1px solid #7dd3fc;
+        padding: 10px 25px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .footer a:hover {
+        background: #7dd3fc;
+        color: #0b0f1a;
+        box-shadow: 0 0 15px #38bdf8;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>Gaussian Integers → Music</h1>
+
+<div class="content" id="typed-text"></div><span class="cursor"></span>
+
+<script>
+const text = `
+In number theory, a Gaussian integer is a complex number whose real and imaginary parts are both integers.
+
+The set of all Gaussian integers is written as ℤ[𝑖].
+It forms a commutative ring and an integral domain inside the complex numbers.
+
+Geometrically, Gaussian integers form a 2-dimensional square lattice in the complex plane.
+
+For a Gaussian integer z = a + b𝑖:
+
+• The conjugate is a − b𝑖.
+
+• The norm is defined as:
+
+    N(z) = (a + b𝑖)(a − b𝑖) = a² + b²
+
+The norm is always a non-negative integer.
+It is multiplicative:
+
+    N(zw) = N(z)N(w)
+
+The units of ℤ[𝑖] are the elements with norm 1:
+    1, −1, 𝑖, −𝑖
+
+----------------------------------------
+
+In this application, we translate Gaussian structure into musical structure:
+
+Norm   → Harmonic Scale
+Theta  → Musical Key
+Radius → Octave
+
+Where:
+
+• Norm (a² + b²) represents algebraic energy.
+• Theta (argument) represents direction in the plane.
+• Radius |z| represents magnitude from the origin.
+
+Thus each Gaussian integer becomes a musical object,
+derived from its intrinsic geometric properties.
+
+
+It is a structural mapping from algebraic geometry
+to tonal geometry.
+`;
+
+const target = document.getElementById("typed-text");
+
+let index = 0;
+
+function typeWriter() {
+    if (index < text.length) {
+        target.textContent += text.charAt(index);
+        index++;
+        setTimeout(typeWriter, 18);
+    }
+}
+
+typeWriter();
+</script>
+
+<div class="footer">
+    <a href="/welovemath">← Back to Complex Plane</a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+
+        body {
+            background: #0b0f1a;
+            color: #e6f1ff;
+            font-family: Arial;
+        }
+
+        /* ---------- TABS ---------- */
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border: 1px solid #38bdf8;
+            color: #38bdf8;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: 0.2s;
+        }
+
+        .tab:hover {
+            background: #1e293b;
+        }
+
+        .tab.active {
+            background: #38bdf8;
+            color: #0b0f1a;
+            font-weight: bold;
+        }
+
+        /* ---------- TABLE ---------- */
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #111827;
+            color: #e6f1ff;
+            table-layout: fixed;   /* 👈 important */
+        }
+
+        th {
+            text-transform: uppercase;
+            font-weight: 600;
+            border-bottom: 2px solid #38bdf8;
+            padding: 10px;
+        }
+
+        td {
+            padding: 8px;
+            border-bottom: 1px solid #1e293b;
+        }
+        th, td {
+            text-align: left;
+            padding: 10px;
+        }
+
+        tr:hover {
+            background: #1e293b;
+        }
+
+        /* ---- Button------    */
+
+        .back-btn {
+        display: inline-block;
+        margin-top: 25px;
+    }
+        .back-container {
+    margin-top: 30px;
+    text-align: center;
+}
+
+    </style>
+</head>
+<body>
+
+<h2>Query Results</h2>
+
+<!-- ---------- QUERY TABS ---------- -->
+
+<div class="tabs">
+    <a href="/queries?query=1"
+       class="tab {% if current_query == 1 %}active{% endif %}">
+       Personal Infos
+    </a>
+
+    <a href="/queries?query=2"
+       class="tab {% if current_query == 2 %}active{% endif %}">
+       User Tracks
+    </a>
+
+     <a href="/queries?query=3"
+       class="tab {% if current_query == 3 %}active{% endif %}">
+       My Tracks
+    </a>
+
+    <a href="/queries?query=4"
+       class="tab {% if current_query == 4 %}active{% endif %}">
+       Most Used Primes
+    </a>
+
+        <a href="/queries?query=5&playlist_id=1"
+           class="tab {% if current_query == 5 %}active{% endif %}">
+           Tracks in Playlist
+        </a>
+</div>
+
+<!-- ---------- RESULTS ---------- -->
+
+{% if results %}
+    <table>
+        <thead>
+            <tr>
+                {% for header in results[0].keys() %}
+                    <th>{{ header|capitalize }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% set headers = results[0].keys() %}
+            {% for row in results %}
+                <tr>
+                    {% for header in headers %}
+                        <td>{{ row[header] }}</td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No results found.</p>
+{% endif %}
+
+<div class="back-container">
+    <a href="/welovemath" class="tab">
+        ← Back to Gaussian Lab
+    </a>
+</div>
+</body>>
+</html>

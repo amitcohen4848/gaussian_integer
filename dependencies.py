@@ -9,3 +9,6 @@ def require_login(request: Request):
         return RedirectResponse("/login", status_code=303)
 
     return user_id
+
+
+

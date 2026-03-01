@@ -9,7 +9,7 @@ from models import PlaylistTrack,Playlist
 from cons import MY_LIST
 from markov_model.markovian import generate_joke
 from services.create_music_visual_session import create_music_visual_session
-
+from dependencies import require_login
 
 router = APIRouter()
 templates = Jinja2Templates(directory="static/html")
@@ -26,7 +26,7 @@ def generate_and_store(user_id, primes, job_id):
             "track_id": result["track_id"]
         }
 
-        # 🔥 DELETE VIDEO AFTER 3 MINUTES
+        # delete video after 3 mins
         from threading import Thread
 
         Thread(
@@ -58,6 +58,7 @@ def delete_file(path: str,seconds):
             print(f"Deleted temp file: {path}")
     except Exception as e:
         print(f"Error deleting file {path}: {e}")
+
 
 @router.get("/music")
 def music(request: Request, user_id=Depends(require_login)):
@@ -222,3 +223,62 @@ def job_status(request: Request, user_id=Depends(require_login)):
 @router.get("/generate-joke")
 def generate_joke_api():
     return {"joke": generate_joke()}
+
+# Gauss - info page
+@router.get ("/gaussinfo")
+def gaussinfo(request: Request, user_id=Depends(require_login)):
+    if hasattr(user_id, "status_code"):
+        return user_id
+
+    return templates.TemplateResponse(
+        "gauss_information.html",
+        {"request": request}
+    )
+
+# Query Selection Page
+@router.get("/queries")
+def queries_page(
+    request: Request,
+    query: int = 1,
+    playlist_id: int | None = None,
+    user_id = Depends(require_login)
+):
+    from queries.querymap import query_map
+
+    # Not logged in
+    if hasattr(user_id, "status_code"):
+        return user_id
+
+    if query not in query_map:
+        return RedirectResponse("/errorpage", status_code=303)
+
+    with SessionLocal() as session:
+
+        selected_query = query_map[query]
+
+        # Special handling for query 3
+        if query == 3:
+            results = selected_query(session, user_id)
+        elif query == 5:
+            results = query_map[query](session)
+        else:
+            results = selected_query(session)
+
+
+    return templates.TemplateResponse(
+        "queries.html",
+        {
+            "request": request,
+            "results": results,
+            "current_query": query
+        }
+    )
+
+@router.get('/errorpage')
+def errorpage(request: Request, user_id=Depends(require_login)):
+    if hasattr(user_id, "status_code"):
+        return user_id
+    return templates.TemplateResponse(
+        "error_page.html",
+        {"request": request}
+    )

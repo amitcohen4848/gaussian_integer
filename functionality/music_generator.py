@@ -1,12 +1,12 @@
 import numpy as np
 from collections import OrderedDict
-
 from functionality.math_utils import gaussian_integer
 from functionality.gaussian_harmony import (
     choose_scale,
     choose_key,
     choose_octave,
-    choose_pan
+    choose_pan,
+    choose_chord_indices
 )
 from functionality.synthesis_engine import generate_note
 from functionality.export_engine import export_wav
@@ -81,9 +81,11 @@ def generate_music_from_primes(prime_list, filename):
 
             for step in range(notes_per_bar):
 
-                chord_indices = [0, 2, 4]
-                degree = chord_indices[step % len(chord_indices)]
+                norm = int(r * r)  # since r = |z|
+                chord_indices = choose_chord_indices(norm)
 
+                degree = chord_indices[step % len(chord_indices)]
+                octave = choose_octave(r)
                 midi_note = midi_base + scale[degree] + 12 * octave
                 freq = 440 * 2 ** ((midi_note - 69) / 12)
 

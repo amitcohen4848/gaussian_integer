@@ -9,18 +9,17 @@ TEXT_PATH = os.path.join(BASE_DIR, "jokes.txt")
 with open(TEXT_PATH, encoding="utf-8") as f:
     text = f.read()
 
-# ---- CLEAN TEXT ----
+# clean the txt
 text = text.replace("“", '"').replace("”", '"')
 text = text.replace("’", "'")
 text = re.sub(r'[^\x00-\x7F]+', ' ', text)
 text = re.sub(r'\s+', ' ', text)
 text = text.strip()
 
-# ---- BUILD MODEL ONCE ----
+# Model
 STATE_SIZE = 2
 text_model = markovify.Text(text, state_size=STATE_SIZE)
 
-# ---- EXTRACT VALID START STATES FROM MODEL ----
 # Only states that start with BEGIN token
 BEGIN = "___BEGIN__"
 
@@ -29,7 +28,6 @@ valid_starts = [
     if state[0] == BEGIN
 ]
 
-# If for some reason none found, fallback safely
 if not valid_starts:
     valid_starts = list(text_model.chain.model.keys())
 
