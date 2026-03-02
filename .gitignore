@@ -11,3 +11,7 @@ __pycache__/
 
 .showyourwork/
 _showyourwork.sqlite
+
+*.mp4
+*.wav
+static/generated/
